@@ -1,33 +1,89 @@
 const express = require('express')
-
 const app = express()
 
+app.use(express.json())
+
 let employees = [
-  { id: 1, name: 'Juan' },
-  { id: 2, name: 'Ana' }
+  { id: 1, name: "Juan", role: "Developer" },
+  { id: 2, name: "Ana", role: "Designer" }
 ]
 
-app.get('/', (req, res) => {
-  res.send('API funcionando 😎')
-})
-
+// Obtener todos los empleados
 app.get('/employees', (req, res) => {
-  res.json(employees)
+  res.json({
+    total: employees.length,
+    data: employees
+  })
 })
 
+// Obtener un empleado por ID
+app.get('/employees/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+  const employee = employees.find(e => e.id === id)
+
+  if (!employee) {
+    return res.status(404).json({ message: "Empleado no encontrado" })
+  }
+
+  res.json(employee)
+})
+
+// Crear empleado
 app.post('/employees', (req, res) => {
-  employees.push({ id: 3, name: 'Nuevo' })
-  res.send('Empleado creado 🔥')
+  const { name, role } = req.body
+
+  if (!name || !role) {
+    return res.status(400).json({ message: "Nombre y rol son obligatorios" })
+  }
+
+  const newEmployee = {
+    id: employees.length + 1,
+    name,
+    role
+  }
+
+  employees.push(newEmployee)
+
+  res.status(201).json(newEmployee)
 })
 
-app.put('/employees', (req, res) => {
-  res.send('Actualizando empleados 🔥')
+// Actualizar empleado completo
+app.put('/employees/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+  const { name, role } = req.body
+
+  const employee = employees.find(e => e.id === id)
+
+  if (!employee) {
+    return res.status(404).json({ message: "Empleado no encontrado" })
+  }
+
+  if (name) employee.name = name
+  if (role) employee.role = role
+
+  res.json(employee)
 })
 
-app.delete('/employees', (req, res) => {
-  res.send('Eliminando empleados 🔥')
+// Eliminar empleado
+app.delete('/employees/:id', (req, res) => {
+  const id = parseInt(req.params.id)
+
+  const exists = employees.some(e => e.id === id)
+
+  if (!exists) {
+    return res.status(404).json({ message: "Empleado no existe" })
+  }
+
+  employees = employees.filter(e => e.id !== id)
+
+  res.json({ message: "Empleado eliminado correctamente" })
+})
+
+// Ruta de prueba
+app.get('/', (req, res) => {
+  res.send("API funcionando correctamente")
 })
 
 app.listen(3000, () => {
-  console.log('Server running 🔥')
+  console.log("Servidor ejecutándose en puerto 3000")
 })
